@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown Timer</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; background-color: #040421; }
+        .container { text-align: center; background: rgb(6, 168, 200); padding: 2rem; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .time-inputs input { width: 50px; padding: 5px; text-align: center; border: 1px solid #ccc; border-radius: 4px; }
+        #display { font-size: 3rem; margin: 20px 0; font-weight: bold; color: #333; }
+        button { padding: 10px 20px; cursor: pointer; border: none; border-radius: 5px; transition: 0.3s; }
+        #startBtn { background-color: #95708b; color: white; }
+        #pause { background-color: #5c626a; color: black; }
+        #reset { background-color: #dc3545; color: white; }
+        button:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JAMESNEH Countdown Timer</h1>
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRz5KDN70mYFo7de41riZmT-KJuHFCu3QMfAw&s" alt="Clock Icon" width="55px">
+
+        <div class="time-inputs">
+            <input type="number" id="hours" placeholder="HH" min="0">
+            <span>:</span>
+            <input type="number" id="minutes" placeholder="MM" min="0" max="59" onkeyup="validateInputs()">
+            <span>:</span>
+            <input type="number" id="seconds" placeholder="SS" min="0" max="59" onkeyup="validateInputs()">
+        </div>
+
+        <div class="buttons" style="margin-top: 20px;">
+            <button id="startBtn">Start</button>
+            <button id="pause">Pause</button>
+            <button id="reset">Reset</button>
+        </div>
+
+        <p id="display">00:00:00</p>
+    </div>
+
+    <script>
+        let timer;
+        let totalSeconds = 0;
+        let isPaused = false;
+
+        const display = document.getElementById("display");
+        const hoursInput = document.getElementById("hours");
+        const minutesInput = document.getElementById("minutes");
+        const secondsInput = document.getElementById("seconds");
+
+        // Validation for inputs
+        const validateInputs = () => {
+            if (minutesInput.value > 59) {
+                alert("Minutes cannot exceed 59");
+                minutesInput.value = "";
+            }
+            if (secondsInput.value > 59) {
+                alert("Seconds cannot exceed 59");
+                secondsInput.value = "";
+            }
+        }
+
+        function updateDisplay() {
+            let hrs = Math.floor(totalSeconds / 3600);
+            let mins = Math.floor((totalSeconds % 3600) / 60);
+            let secs = totalSeconds % 60;
+
+            display.textContent =
+                String(hrs).padStart(2, '0') + ":" +
+                String(mins).padStart(2, '0') + ":" +
+                String(secs).padStart(2, '0');
+        }
+
+        document.getElementById("startBtn").onclick = () => {
+            // Only recalculate totalSeconds if we aren't resuming from a pause
+            if (!isPaused) {
+                const h = parseInt(hoursInput.value) || 0;
+                const m = parseInt(minutesInput.value) || 0;
+                const s = parseInt(secondsInput.value) || 0;
+                totalSeconds = h * 3600 + m * 60 + s;
+            }
+
+            if (totalSeconds <= 0) return;
+
+            // Clear inputs and previous timers
+            hoursInput.value = "";
+            minutesInput.value = "";
+            secondsInput.value = "";
+            clearInterval(timer);
+            isPaused = false;
+
+            timer = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    updateDisplay();
+                } else {
+                    clearInterval(timer);
+                    alert("Time's up!"); // Placeholder for alarm.play()
+                }
+            }, 1000);
+        };
+
+        // Pause Logic
+        document.getElementById("pause").onclick = () => {
+            clearInterval(timer);
+            isPaused = true;
+        };
+
+        // Reset Logic
+        document.getElementById("reset").onclick = () => {
+            clearInterval(timer);
+            totalSeconds = 0;
+            isPaused = false;
+            updateDisplay();
+            hoursInput.value = "";
+            minutesInput.value = "";
+            secondsInput.value = "";
+        };
+    </script>
+</body>
+</html>
